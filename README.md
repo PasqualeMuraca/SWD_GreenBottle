@@ -22,6 +22,15 @@ In this section we introduce context information for the project.
 Spring Boot Web App to sell drinks in glass bottles and recycling glass bottles. Produced for the Software Engineering and Software Project Management
 courses of Computer Science at University of Salerno.
 
+## Software Dependability
+
+### Lab documentation
+* **Lab 1 – CI/CD:** [CICD.md](swd_docs/1_CICD.md)
+* **Lab 2a – Containerization:** [Docker.md](swd_docs/2_Docker.md)
+
+
+# Software engineering (old)
+
 ## Authors
 
 * **Lorenzo Sorrentino**             - *Project Manager*   - [losor2002](https://github.com/losor2002)
@@ -40,11 +49,6 @@ courses of Computer Science at University of Salerno.
 * Project's javadoc can be found in *docs* directory and at the following
   link: [Javadoc Link](https://losor2002.github.io/GreenBottle/).
 * Process documentation can be found in *projectDocs*  directory.
-* CI/CD pipeline documentation can be found in [swd_docs/CICD.md](swd_docs/CICD.md).
-
-### Lab documentation
-
-* **Lab 2a – Containerization:** [Docker.md](Docker.md)
 
 # Technical information
 

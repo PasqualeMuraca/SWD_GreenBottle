@@ -22,7 +22,7 @@ Thumbs.db
 
 # Docs / non-runtime files
 README.md
-Docker.md
+swd_docs/*
 docs/
 projectDocs/
 
