@@ -40,6 +40,7 @@ courses of Computer Science at University of Salerno.
 * Project's javadoc can be found in *docs* directory and at the following
   link: [Javadoc Link](https://losor2002.github.io/GreenBottle/).
 * Process documentation can be found in *projectDocs*  directory.
+* CI/CD pipeline documentation can be found in [swd_docs/CICD.md](swd_docs/CICD.md).
 
 # Technical information
 
