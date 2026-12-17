@@ -42,6 +42,10 @@ courses of Computer Science at University of Salerno.
 * Process documentation can be found in *projectDocs*  directory.
 * CI/CD pipeline documentation can be found in [swd_docs/CICD.md](swd_docs/CICD.md).
 
+### Lab documentation
+
+* **Lab 2a – Containerization:** [Docker.md](Docker.md)
+
 # Technical information
 
 In this section we introduce technical information and installing guides!

@@ -1,0 +1,32 @@
+# Build artifacts
+target/
+*.jar
+*.war
+*.class
+
+# Version control
+.git/
+.gitignore
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docs / non-runtime files
+README.md
+Docker.md
+docs/
+projectDocs/
+
+# Environment
+.env
+.env.*
+!.env.example
