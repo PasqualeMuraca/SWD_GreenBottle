@@ -41,6 +41,10 @@ courses of Computer Science at University of Salerno.
   link: [Javadoc Link](https://losor2002.github.io/GreenBottle/).
 * Process documentation can be found in *projectDocs*  directory.
 
+### Lab documentation
+
+* **Lab 2a – Containerization:** [Docker.md](Docker.md)
+
 # Technical information
 
 In this section we introduce technical information and installing guides!
