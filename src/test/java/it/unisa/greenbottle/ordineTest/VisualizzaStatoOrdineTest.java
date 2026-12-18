@@ -44,24 +44,14 @@ public class VisualizzaStatoOrdineTest {
   @Test
   public void idNonPresente() throws Exception {
     Cliente cliente = new Cliente();
-    final String testId = "999";
-    Ordine ordine =
-        new Ordine(12f, Ordine.StatoSpedizione.ELABORAZIONE, false, "0000-0000-0000-0000",
-            false, "", new Timestamp(System.currentTimeMillis()), cliente, null);
-    ordine.setId(1L);
-    ordineDao.save(ordine);
-
-    when(ordineDao.findOrdineById(1L)).thenReturn(Optional.of(ordine));
     when(sessionCliente.getCliente()).thenReturn(Optional.of(cliente));
 
-    mockMvc.perform(get("/areaPersonale/visualizzaStatoOrdine").param("id", testId))
+    mockMvc.perform(get("/areaPersonale/visualizzaStatoOrdine").param("id", "999"))
         .andExpect(status().isNotFound())
         .andExpect(result -> {
           String errorMessage = result.getResponse().getErrorMessage();
-          if (errorMessage != null) {
-            assertTrue(errorMessage.contains("Ordine non presente."),
-                "La risposta non contiene il messaggio atteso: Ordine non presente.");
-          }
+          assertTrue(errorMessage != null && errorMessage.contains("Ordine non presente."),
+              "La risposta non contiene il messaggio atteso: Ordine non presente.");
         });
   }
 

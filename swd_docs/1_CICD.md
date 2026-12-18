@@ -48,8 +48,9 @@ I test di integrazione e JPA si aspettano un database su `localhost:3306`, quind
 | 2 | Set up JDK 21 | `actions/setup-java@v4` | Installa Temurin 21 e abilita la cache Maven. |
 | 3 | Make Maven wrapper executable | `chmod +x mvnw` | Rende eseguibile lo script su Linux. |
 | 4 | Run tests | `./mvnw -B clean test` | Pulisce e lancia tutti i test (`-B` = batch mode). |
-| 5 | Build application | `./mvnw -B package -DskipTests` | Crea il JAR (test già eseguiti). |
-| 6 | Upload JAR artifact | `actions/upload-artifact@v4` | Carica il JAR, solo `if: success()`. |
+| 5 | Upload test reports | `actions/upload-artifact@v4` | Carica i report Surefire (`target/surefire-reports/`), anche se i test falliscono (`if: always()`). |
+| 6 | Build application | `./mvnw -B package -DskipTests` | Crea il JAR (test già eseguiti). |
+| 7 | Upload JAR artifact | `actions/upload-artifact@v4` | Carica il JAR, solo `if: success()`. |
 
 ### Artefatto
 
@@ -81,6 +82,7 @@ Se uno step fallisce, i successivi non partono e il job risulta fallito (PR bloc
 | Catalogo | `FiltraProdottiTest` |
 | Ordini | `CreazioneOrdineTest`, `AccettazioneOrdineAdminTest`, `VisualizzaStatoOrdineTest` |
 | JPA | `dataJPATests`: `AbbonamentoTest`, `CatalogoTest`, `OrdineTest`, `UtentiTest` |
+| Unitari (Mockito) | `unitTest`: `EncryptorUtilTest`, `SessionCarrelloTest`, `OrdineDirectorTest`, `AccettazioneOrdineAdminControllerTest`, `FiltroFormTest`, `RegistrazioneFormTest`, `OrdineFormTest`, `AbbonamentoFormTest`, `DataFormTest` |
 
 ## Riproduzione locale
 

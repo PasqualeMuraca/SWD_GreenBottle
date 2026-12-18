@@ -27,6 +27,7 @@ courses of Computer Science at University of Salerno.
 ### Lab documentation
 * **Lab 1 – CI/CD:** [CICD.md](swd_docs/1_CICD.md)
 * **Lab 2a – Containerization:** [Docker.md](swd_docs/2_Docker.md)
+* **Lab 3 – Testing:** [testing.md](swd_docs/3_Testing.md)
 
 
 # Software engineering (old)

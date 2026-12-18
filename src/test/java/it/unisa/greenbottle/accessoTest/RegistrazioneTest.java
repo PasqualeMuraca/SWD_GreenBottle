@@ -1,12 +1,10 @@
 package it.unisa.greenbottle.accessoTest;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import it.unisa.greenbottle.storage.accessoStorage.dao.ClienteDao;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -63,9 +61,6 @@ public class RegistrazioneTest {
 
   @Test
   public void registrazioneEffettuata() throws Exception {
-    when(clienteDao.findClienteByEmail("GiancarloToronto1966@example.com")).thenReturn(
-        Optional.empty());
-
     testRegistrazione("Giancarlo", "Toronto", "GiancarloToronto1966@gmail.com", "GiancoToro66!",
         status().is3xxRedirection(), null);
   }
