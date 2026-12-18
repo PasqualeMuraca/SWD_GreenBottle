@@ -2,6 +2,10 @@
 
 Documento di riferimento per la strategia di test del progetto.
 
+## Introduzione
+Nel progetto originale era già presente una test suite con Junit e Mockito. È stata migliorata ed estesa ai fini del 
+corso di SWD nelle modalità di seguito presentate.
+
 ## Strumenti e versioni
 
 | Strumento | Versione | Uso |
