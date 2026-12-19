@@ -100,6 +100,14 @@ public class OrdineFormTest {
   }
 
   @Test
+  public void descrizioneAllaLunghezzaMassimaValida() {
+    OrdineForm form = formValido();
+    form.setDescrizioneSupporto("a".repeat(300));
+
+    assertTrue(validate(form).isEmpty());
+  }
+
+  @Test
   public void campiObbligatoriMancanti() {
     OrdineForm form = new OrdineForm(null, null, null, null, null, null, null, null);
 

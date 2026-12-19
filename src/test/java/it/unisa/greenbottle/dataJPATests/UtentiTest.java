@@ -10,14 +10,12 @@ import it.unisa.greenbottle.storage.accessoStorage.entity.Cliente;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 /**
  * Testa la creazione e la ricerca di un cliente e di un admin.
  */
 @DataJpaTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 public class UtentiTest {
 
   @Autowired

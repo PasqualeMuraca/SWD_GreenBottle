@@ -23,7 +23,7 @@ Le versioni di JUnit e Mockito sono indicate nel `../pom.xml` (`junit-jupiter.ve
 Ogni test segue i principi FIRST:
 - **Fast**: i test unitari non avviano il contesto Spring e girano in pochi millisecondi.
 - **Independent**: ogni test prepara i propri dati e non dipende dall'ordine di esecuzione.
-- **Repeatable**: stessi dati e stessi risultati in locale e in CI (MySQL 8.0 con `greenbottledb`).
+- **Repeatable**: stessi dati e stessi risultati in locale e in CI, grazie a H2 in memoria (`jdbc:h2:mem:greenbottletest`, `ddl-auto=create-drop`).
 - **Self-validating**: ogni test usa assertion JUnit (`assertEquals`, `assertTrue`, `assertThrows`, ...), senza controlli manuali o `println`.
 - **Thorough**: coprono percorsi validi, dati di input non validi, casi limite e gestione degli errori.
 
@@ -33,13 +33,13 @@ Ogni test segue i principi FIRST:
 |---|---|---|
 | Unitari (Mockito) | `unitTest.*` | Logica di utility, form, carrello, builder di ordini e controller con DAO/sessione mockati. Nessun contesto Spring. |
 | Web (MockMvc) | `accessoTest.*`, `catalogoTest.*`, `ordineTest.*`, `abbonamentoTest.*`, `areaPersonaleTest.*` | Chiamate HTTP ai controller con `@SpringBootTest`, `@AutoConfigureMockMvc` e `@MockitoBean` per i DAO. |
-| Persistenza (JPA) | `dataJPATests.*` | Query e salvataggio su MySQL reale con `@DataJpaTest`; verificano relazioni e filtri del catalogo. |
+| Persistenza (JPA) | `dataJPATests.*` | Query e salvataggio su H2 in memoria con `@DataJpaTest`; verificano relazioni e filtri del catalogo. |
 
 ## Mocking
 
 - Mockito 5 con `@ExtendWith(MockitoExtension.class)`, `@Mock` e `@InjectMocks` per i test unitari.
 - `@MockitoBean` di Spring nei test web: i DAO (`ClienteDao`, `OrdineDao`, `ProdottoDao`, `CategoriaDao`, `AbbonamentoDao`, ...) e le sessioni (`SessionCliente`, `SessionAdmin`, `SessionCarrello`) sono sostituiti da mock.
-- I test JPA usano il database MySQL indicato in `application.properties`; il workflow CI avvia un servizio MySQL 8.0.
+- Tutti i test usano H2 in memoria tramite `src/test/resources/application.properties`, che sovrascrive `src/main/resources/application.properties` sul classpath di test. La dipendenza `com.h2database:h2` nel `pom.xml` ha scope `test`.
 
 ## Aree critiche coperte
 
@@ -52,14 +52,14 @@ Ogni test segue i principi FIRST:
 
 ## Esecuzione
 
-Requisiti: Java 21 e MySQL 8.0 attivo su `localhost:3306` con database `greenbottledb` (utente `root`/`root`).
+Requisiti: solo Java 21. Non serve MySQL: i test usano H2 in memoria.
 
 ```bash
 ./mvnw -B clean test
 ```
 
-I report sono in `../target/surefire-reports`. In CI il workflow `.github/workflows/ci.yml` esegue gli stessi test su ogni push o pull request verso `master` e carica i report come artefatto (`if: always()`).
+I report sono in `../target/surefire-reports`. In CI il workflow `.github/workflows/ci.yml` esegue gli stessi test su ogni push o pull request verso `master`, avvia un servizio MySQL 8.0 (non usato dai test) e carica i report come artefatto (`if: always()`).
 
 ## Sicurezza
 
-Nei test non sono presenti segreti o credenziali reali: le credenziali del database locale sono quelle di sviluppo e i dati usati (email, carte, password) sono valori fittizi.
+Nei test non sono presenti segreti o credenziali reali: il database di test è H2 in memoria (utente `sa` senza password) e i dati usati (email, carte, password) sono valori fittizi.

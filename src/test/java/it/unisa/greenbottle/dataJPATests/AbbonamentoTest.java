@@ -15,14 +15,12 @@ import it.unisa.greenbottle.storage.catalogoStorage.entity.Prodotto;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 /**
  * Testa la persistenza e la ricerca degli abbonamenti e delle relative disposizioni.
  */
 @DataJpaTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 public class AbbonamentoTest {
   @Autowired
   private AbbonamentoDao abbonamentoDao;

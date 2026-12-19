@@ -97,4 +97,11 @@ public class FiltroFormTest {
   public void prezzoMinimoSenzaPrezzoMassimoValido() {
     assertTrue(validate(new FiltroForm(null, 10f, null, null)).isEmpty());
   }
+
+  @Test
+  public void valoriDiConfineValidi() {
+    assertTrue(validate(new FiltroForm(1L, 1f, 999f, 1f)).isEmpty());
+    assertTrue(validate(new FiltroForm(null, null, null, 5f)).isEmpty());
+    assertTrue(validate(new FiltroForm(null, 10f, 10f, null)).isEmpty());
+  }
 }

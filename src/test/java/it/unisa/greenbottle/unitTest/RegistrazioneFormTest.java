@@ -1,5 +1,6 @@
 package it.unisa.greenbottle.unitTest;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import it.unisa.greenbottle.controller.accessoControl.form.RegistrazioneForm;
@@ -105,5 +106,50 @@ public class RegistrazioneFormTest {
     form.setPassword("Aa1@" + "a".repeat(29));
 
     assertTrue(hasMessage(validate(form), "Dimensione Password errata."));
+  }
+
+  @Test
+  public void passwordDiLunghezzaMinimaValida() {
+    RegistrazioneForm form = formValido();
+    form.setPassword("Ab1@cdef");
+
+    assertTrue(validate(form).isEmpty());
+  }
+
+  @Test
+  public void passwordAllaLunghezzaMassimaValida() {
+    RegistrazioneForm form = formValido();
+    form.setPassword("Aa1@" + "a".repeat(28));
+
+    assertTrue(validate(form).isEmpty());
+  }
+
+  @Test
+  public void nomeAllaLunghezzaMassimaValida() {
+    RegistrazioneForm form = formValido();
+    form.setNome("a".repeat(30));
+
+    assertTrue(validate(form).isEmpty());
+  }
+
+  @Test
+  public void nomeTroppoLungo() {
+    RegistrazioneForm form = formValido();
+    form.setNome("a".repeat(31));
+
+    assertTrue(hasMessage(validate(form), "Dimensione Nome errata."));
+  }
+
+  @Test
+  public void emailAllaLunghezzaMassimaValida() {
+    RegistrazioneForm form = formValido();
+    String locale = "a".repeat(64);
+    String dominio = "b".repeat(60) + "." + "b".repeat(60) + "." + "b".repeat(60) + "."
+        + "b".repeat(60) + "." + "c".repeat(6) + ".com";
+    form.setEmail(locale + "@" + dominio);
+
+    assertEquals(319, form.getEmail().length());
+    assertTrue(validate(form).isEmpty(),
+        "Email di 319 caratteri deve essere valida: " + validate(form));
   }
 }

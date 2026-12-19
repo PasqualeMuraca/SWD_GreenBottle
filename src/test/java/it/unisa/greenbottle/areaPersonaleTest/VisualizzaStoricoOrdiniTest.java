@@ -1,5 +1,6 @@
 package it.unisa.greenbottle.areaPersonaleTest;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -18,6 +19,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultMatcher;
 
 /**
@@ -56,11 +58,16 @@ public class VisualizzaStoricoOrdiniTest {
 
   @Test
   public void dateRispettaIlFormato() throws Exception {
-    testVisualizzaStoricoOrdini("2024-01-12", "2025-01-12", status().isOk(), null);
+    MvcResult result = testVisualizzaStoricoOrdini("2024-01-12", "2025-01-12",
+        status().isOk(), null);
+    assertEquals("/AreaPersonaleView/StoricoOrdini",
+        result.getModelAndView().getViewName());
+    assertTrue(result.getModelAndView().getModel().containsKey("ordini"));
   }
 
-  private void testVisualizzaStoricoOrdini(String startDate, String endDate,
-                                           ResultMatcher resultMatcher, String expectedMessage)
+  private MvcResult testVisualizzaStoricoOrdini(String startDate, String endDate,
+                                                ResultMatcher resultMatcher,
+                                                String expectedMessage)
       throws Exception {
     Cliente cliente = new Cliente();
     Ordine ordine =
@@ -70,7 +77,7 @@ public class VisualizzaStoricoOrdiniTest {
     when(ordineDao.findOrdineById(any())).thenReturn(Optional.of(ordine));
     when(sessionCliente.getCliente()).thenReturn(Optional.of(cliente));
 
-    mockMvc.perform(get("/areaPersonale/visualizzaStoricoOrdini")
+    return mockMvc.perform(get("/areaPersonale/visualizzaStoricoOrdini")
             .param("startDate", startDate)
             .param("endDate", endDate))
         .andExpect(resultMatcher)
@@ -81,7 +88,7 @@ public class VisualizzaStoricoOrdiniTest {
             assertTrue(errorMessage.contains(expectedMessage),
                 "La risposta non contiene il messaggio atteso: " + expectedMessage);
           }
-        });
-
+        })
+        .andReturn();
   }
 }

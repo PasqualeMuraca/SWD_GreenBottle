@@ -1,6 +1,8 @@
 package it.unisa.greenbottle.abbonamentoTest;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -78,6 +80,7 @@ public class SottoscrizioneAbbonamentoTest {
     when(abbonamentoDao.findAbbonamentoById(1L)).thenReturn(Optional.of(abbonamento));
     testSottoscriviAbbonamento("Giancarlo Filippi", "5267893664829376", "11/27", "337",
         status().is3xxRedirection(), null);
+    verify(clienteDao).save(any(Cliente.class));
   }
 
   /**
