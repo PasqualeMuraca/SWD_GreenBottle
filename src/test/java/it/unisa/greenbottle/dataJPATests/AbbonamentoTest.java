@@ -1,5 +1,9 @@
 package it.unisa.greenbottle.dataJPATests;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import it.unisa.greenbottle.storage.abbonamentoStorage.dao.AbbonamentoDao;
 import it.unisa.greenbottle.storage.abbonamentoStorage.dao.DisposizioneDao;
 import it.unisa.greenbottle.storage.abbonamentoStorage.entity.Abbonamento;
@@ -8,18 +12,15 @@ import it.unisa.greenbottle.storage.catalogoStorage.dao.CategoriaDao;
 import it.unisa.greenbottle.storage.catalogoStorage.dao.ProdottoDao;
 import it.unisa.greenbottle.storage.catalogoStorage.entity.Categoria;
 import it.unisa.greenbottle.storage.catalogoStorage.entity.Prodotto;
-import java.util.HashMap;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 /**
- * Test per la classe Abbonamento.
+ * Testa la persistenza e la ricerca degli abbonamenti e delle relative disposizioni.
  */
 @DataJpaTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 public class AbbonamentoTest {
   @Autowired
   private AbbonamentoDao abbonamentoDao;
@@ -32,42 +33,59 @@ public class AbbonamentoTest {
 
   @Test
   public void abbonamentiTier() {
-    Abbonamento abbonamento1 = new Abbonamento(Abbonamento.TipoAbbonamento.BRONZE,
-        Abbonamento.RinnovoAbbonamento.SEMESTRALE, Abbonamento.FrequenzaAbbonamento.MENSILE, 100f);
-    Abbonamento abbonamento2 = new Abbonamento(Abbonamento.TipoAbbonamento.SILVER,
-        Abbonamento.RinnovoAbbonamento.BIMESTRALE, Abbonamento.FrequenzaAbbonamento.SETTIMANALE,
-        20f);
-    Abbonamento abbonamento3 =
+    Abbonamento abbonamento1 = abbonamentoDao.save(
+        new Abbonamento(Abbonamento.TipoAbbonamento.BRONZE,
+            Abbonamento.RinnovoAbbonamento.SEMESTRALE, Abbonamento.FrequenzaAbbonamento.MENSILE,
+            100f));
+    Abbonamento abbonamento2 = abbonamentoDao.save(
+        new Abbonamento(Abbonamento.TipoAbbonamento.SILVER,
+            Abbonamento.RinnovoAbbonamento.BIMESTRALE,
+            Abbonamento.FrequenzaAbbonamento.SETTIMANALE, 20f));
+    final Abbonamento abbonamento3 = abbonamentoDao.save(
         new Abbonamento(Abbonamento.TipoAbbonamento.GOLD, Abbonamento.RinnovoAbbonamento.MENSILE,
-            Abbonamento.FrequenzaAbbonamento.GIORNALIERO, 5f);
-    abbonamentoDao.save(abbonamento1);
-    abbonamentoDao.save(abbonamento2);
-    abbonamentoDao.save(abbonamento3);
+            Abbonamento.FrequenzaAbbonamento.GIORNALIERO, 5f));
 
-    Categoria categoriaDefault = new Categoria("Bevande gassate");
-    categoriaDao.save(categoriaDefault);
-    Prodotto prodotto1 = new Prodotto("Fanta", "Bevanda", null, 2.5f, 100, null);
-    Prodotto prodotto2 = new Prodotto("Coca Cola", "Bevanda", null, 1.5f, 100, null);
-    Prodotto prodotto3 = new Prodotto("Sprite", "Bevanda", null, 2.0f, 100, categoriaDefault);
-    prodottoDao.save(prodotto1);
-    prodottoDao.save(prodotto2);
-    prodottoDao.save(prodotto3);
+    Categoria categoriaDefault = categoriaDao.save(new Categoria("Bevande gassate"));
+    Prodotto prodotto1 =
+        prodottoDao.save(new Prodotto("Fanta", "Bevanda", null, 2.5f, 100, null));
+    Prodotto prodotto2 =
+        prodottoDao.save(new Prodotto("Coca Cola", "Bevanda", null, 1.5f, 100, null));
+    Prodotto prodotto3 =
+        prodottoDao.save(new Prodotto("Sprite", "Bevanda", null, 2.0f, 100, categoriaDefault));
 
     disposizioneDao.save(new Disposizione(1, prodotto1, abbonamento1));
     disposizioneDao.save(new Disposizione(2, prodotto2, abbonamento1));
     disposizioneDao.save(new Disposizione(3, prodotto3, abbonamento1));
     disposizioneDao.save(new Disposizione(2, prodotto1, abbonamento2));
 
+    List<Abbonamento> abbonamentiBronze =
+        abbonamentoDao.findAbbonamentoByTipo(Abbonamento.TipoAbbonamento.BRONZE);
 
-    List<Abbonamento> abbonamenti = abbonamentoDao.findAbbonamentoByTipo(
-        Abbonamento.TipoAbbonamento.BRONZE);
-    HashMap<Abbonamento, List<Disposizione>> disposizione =
-        new HashMap<Abbonamento, List<Disposizione>>();
-    for (Abbonamento abbonamento : abbonamenti) {
-      disposizione.put(abbonamento, disposizioneDao.findDisposizioneByAbbonamento(abbonamento));
-    }
+    assertEquals(Abbonamento.TipoAbbonamento.BRONZE, abbonamentiBronze
+        .getFirst()
+        .getTipo());
+    assertTrue(abbonamentiBronze
+        .stream()
+        .allMatch(abbonamento -> abbonamento.getTipo() == Abbonamento.TipoAbbonamento.BRONZE));
+    assertTrue(abbonamentiBronze
+        .stream()
+        .anyMatch(abbonamento -> abbonamento
+            .getId()
+            .equals(abbonamento1.getId())));
+    assertFalse(abbonamentiBronze
+        .stream()
+        .anyMatch(abbonamento -> abbonamento
+            .getId()
+            .equals(abbonamento2.getId())));
 
-    System.out.println(disposizione);
-    assert true;
+    List<Disposizione> disposizioniBronze =
+        disposizioneDao.findDisposizioneByAbbonamento(abbonamento1);
+    assertEquals(3, disposizioniBronze.size());
+    assertEquals(1, disposizioneDao
+        .findDisposizioneByAbbonamento(abbonamento2)
+        .size());
+    assertTrue(disposizioneDao
+        .findDisposizioneByAbbonamento(abbonamento3)
+        .isEmpty());
   }
 }

@@ -1,6 +1,8 @@
 package it.unisa.greenbottle.ordineTest;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -144,6 +146,7 @@ public class CreazioneOrdineTest {
   public void ordineValido() throws Exception {
     testCreazioneOrdine("Luigi Rossi", "5032123166322313", "02/26", "123", "1", "false", "false",
         Optional.of(""), status().is3xxRedirection(), null);
+    verify(ordineDao).save(any(Ordine.class));
   }
 
   @SuppressWarnings("OptionalUsedAsFieldOrParameterType")

@@ -172,6 +172,11 @@ public class CreazioneOrdineController {
           return fallbackView;
         }
         prodotti.put(p, quantita);
+      } else {
+        model.addAttribute("errore", "Prodotto non disponibile nel catalogo.");
+        httpServletResponse.sendError(HttpServletResponse.SC_BAD_REQUEST,
+            "Prodotto non disponibile nel catalogo.");
+        return fallbackView;
       }
     }
 
@@ -192,8 +197,8 @@ public class CreazioneOrdineController {
       httpServletResponse.sendError(HttpServletResponse.SC_BAD_REQUEST,
           "Descrizione supporto non inserita.");
       return "error";
-    } else if (!isSupporto &&
-        !descrizioneSupporto.isBlank()) {
+    } else if (!isSupporto
+        && !descrizioneSupporto.isBlank()) {
       model.addAttribute("errore",
           "Descrizione presente, ma non si desidera richiedere supporto aggiuntivo.");
       httpServletResponse.sendError(HttpServletResponse.SC_BAD_REQUEST,

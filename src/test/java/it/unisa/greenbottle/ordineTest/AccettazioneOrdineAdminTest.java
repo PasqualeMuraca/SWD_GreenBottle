@@ -2,8 +2,10 @@ package it.unisa.greenbottle.ordineTest;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import it.unisa.greenbottle.controller.accessoControl.util.SessionAdmin;
@@ -43,33 +45,19 @@ public class AccettazioneOrdineAdminTest {
 
   @Test
   public void idNonPresente() throws Exception {
-    Cliente cliente = new Cliente();
-    final String testId = "999";
-    Ordine ordine =
-        new Ordine(12f, Ordine.StatoSpedizione.ELABORAZIONE, false, "0000-0000-0000-0000",
-            false, "", new Timestamp(System.currentTimeMillis()), cliente, null);
-    ordine.setId(1L);
-    ordineDao.save(ordine);
+    when(sessionAdmin.getAdmin()).thenReturn(Optional.of(new Admin()));
+    when(ordineDao.findOrdineById(999L)).thenReturn(Optional.empty());
 
-    Admin admin = new Admin();
-    when(ordineDao.findOrdineById(1L)).thenReturn(Optional.of(ordine));
-    when(sessionAdmin.getAdmin()).thenReturn(Optional.of(admin));
-
-    mockMvc.perform(post("/admin/accettazioneOrdine").param("ordineId", testId)
+    mockMvc.perform(post("/admin/accettazioneOrdine").param("ordineId", "999")
             .param("newState", Ordine.StatoSpedizione.ACCETTATO.toString()))
         .andExpect(status().isNotFound())
-        .andExpect(result -> {
-          String errorMessage = result.getResponse().getErrorMessage();
-          if (errorMessage != null) {
-            assertTrue(errorMessage.contains("Ordine non presente."),
-                "La risposta non contiene il messaggio atteso: Ordine non presente.");
-          }
-        });
+        .andExpect(content().string("Ordine non presente."));
   }
 
   @Test
   public void idValido() throws Exception {
     test(1L, status().isOk(), null);
+    verify(ordineDao).save(any(Ordine.class));
   }
 
   private void test(Long idOrdine, ResultMatcher resultMatcher, String expectedMessage)

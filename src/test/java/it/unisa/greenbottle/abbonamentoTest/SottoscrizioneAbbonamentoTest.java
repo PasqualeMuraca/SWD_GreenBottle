@@ -1,11 +1,12 @@
 package it.unisa.greenbottle.abbonamentoTest;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import it.unisa.greenbottle.controller.abbonamentoControl.form.AbbonamentoForm;
 import it.unisa.greenbottle.controller.accessoControl.util.SessionCliente;
 import it.unisa.greenbottle.storage.abbonamentoStorage.dao.AbbonamentoDao;
 import it.unisa.greenbottle.storage.abbonamentoStorage.entity.Abbonamento;
@@ -32,9 +33,6 @@ public class SottoscrizioneAbbonamentoTest {
   private SessionCliente sessionCliente;
 
   @MockitoBean
-  private AbbonamentoForm abbonamentoForm;
-
-  @MockitoBean
   private ClienteDao clienteDao;
 
   @Autowired
@@ -50,17 +48,7 @@ public class SottoscrizioneAbbonamentoTest {
   public void setUp() {
     Cliente cliente = new Cliente();
     when(sessionCliente.getCliente()).thenReturn(Optional.of(cliente));
-    when(clienteDao.findClienteById(1L)).thenReturn(Optional.of(cliente));
-
-    Abbonamento abbonamento = new Abbonamento(
-        Abbonamento.TipoAbbonamento.BRONZE,
-        Abbonamento.RinnovoAbbonamento.SEMESTRALE,
-        Abbonamento.FrequenzaAbbonamento.GIORNALIERO,
-        120.50f
-    );
-    abbonamento.setId(1L);
   }
-
 
   @Test
   public void nomeNonValido() throws Exception {
@@ -92,8 +80,8 @@ public class SottoscrizioneAbbonamentoTest {
     when(abbonamentoDao.findAbbonamentoById(1L)).thenReturn(Optional.of(abbonamento));
     testSottoscriviAbbonamento("Giancarlo Filippi", "5267893664829376", "11/27", "337",
         status().is3xxRedirection(), null);
+    verify(clienteDao).save(any(Cliente.class));
   }
-
 
   /**
    * Test per la sottoscrizione degli abbonamenti.
@@ -110,8 +98,6 @@ public class SottoscrizioneAbbonamentoTest {
                                          String dataScadenza, String cvv,
                                          ResultMatcher resultMatcher, String expectedMessage)
       throws Exception {
-    abbonamentoForm = new AbbonamentoForm(1L, numeroCarta, dataScadenza, nomeTitolare, cvv);
-
     mockMvc.perform(post("/abbonamento")
             .param("id", "1")
             .param("numeroCarta", numeroCarta)
