@@ -32,7 +32,8 @@ public class RegistrazioneFormTest {
   }
 
   private RegistrazioneForm formValido() {
-    return new RegistrazioneForm("Giancarlo", "Toronto", "giancarlo.toronto@gmail.com", "Password1!");
+    return new RegistrazioneForm("Giancarlo", "Toronto", "giancarlo.toronto@gmail.com",
+        "Password1!");
   }
 
   private Set<ConstraintViolation<RegistrazioneForm>> validate(RegistrazioneForm form) {

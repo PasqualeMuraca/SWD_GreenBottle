@@ -32,7 +32,8 @@ public class SessionCarrelloTest {
   private SessionCarrello sessionCarrello;
 
   private Prodotto creaProdotto() {
-    return new Prodotto("Acqua minerale", "Acqua naturale", null, 0.5f, 10, new Categoria("Bevande"));
+    return new Prodotto("Acqua minerale", "Acqua naturale", null, 0.5f, 10,
+        new Categoria("Bevande"));
   }
 
   @Test
@@ -69,7 +70,7 @@ public class SessionCarrelloTest {
   }
 
   @Test
-  public void rimozioneProdottoAssenteONullRestituisceFalse() {
+  public void rimozioneProdottoAssenteNullRestituisceFalse() {
     assertFalse(sessionCarrello.removeFromCarrello(99L));
     assertFalse(sessionCarrello.removeFromCarrello(null));
   }

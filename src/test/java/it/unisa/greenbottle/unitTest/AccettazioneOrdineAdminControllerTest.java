@@ -58,7 +58,7 @@ public class AccettazioneOrdineAdminControllerTest {
   }
 
   @Test
-  public void ordinePresenteAggiornaStatoAdminESalva() {
+  public void ordinePresenteAggiornaStatoAdminSalva() {
     Ordine ordine = new Ordine();
     ordine.setStato(Ordine.StatoSpedizione.ELABORAZIONE);
     Admin admin = new Admin();

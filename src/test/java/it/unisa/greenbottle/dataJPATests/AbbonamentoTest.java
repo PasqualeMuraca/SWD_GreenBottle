@@ -43,7 +43,7 @@ public class AbbonamentoTest {
         new Abbonamento(Abbonamento.TipoAbbonamento.SILVER,
             Abbonamento.RinnovoAbbonamento.BIMESTRALE,
             Abbonamento.FrequenzaAbbonamento.SETTIMANALE, 20f));
-    Abbonamento abbonamento3 = abbonamentoDao.save(
+    final Abbonamento abbonamento3 = abbonamentoDao.save(
         new Abbonamento(Abbonamento.TipoAbbonamento.GOLD, Abbonamento.RinnovoAbbonamento.MENSILE,
             Abbonamento.FrequenzaAbbonamento.GIORNALIERO, 5f));
 
@@ -63,18 +63,31 @@ public class AbbonamentoTest {
     List<Abbonamento> abbonamentiBronze =
         abbonamentoDao.findAbbonamentoByTipo(Abbonamento.TipoAbbonamento.BRONZE);
 
-    assertEquals(Abbonamento.TipoAbbonamento.BRONZE, abbonamentiBronze.getFirst().getTipo());
-    assertTrue(abbonamentiBronze.stream()
+    assertEquals(Abbonamento.TipoAbbonamento.BRONZE, abbonamentiBronze
+        .getFirst()
+        .getTipo());
+    assertTrue(abbonamentiBronze
+        .stream()
         .allMatch(abbonamento -> abbonamento.getTipo() == Abbonamento.TipoAbbonamento.BRONZE));
-    assertTrue(abbonamentiBronze.stream()
-        .anyMatch(abbonamento -> abbonamento.getId().equals(abbonamento1.getId())));
-    assertFalse(abbonamentiBronze.stream()
-        .anyMatch(abbonamento -> abbonamento.getId().equals(abbonamento2.getId())));
+    assertTrue(abbonamentiBronze
+        .stream()
+        .anyMatch(abbonamento -> abbonamento
+            .getId()
+            .equals(abbonamento1.getId())));
+    assertFalse(abbonamentiBronze
+        .stream()
+        .anyMatch(abbonamento -> abbonamento
+            .getId()
+            .equals(abbonamento2.getId())));
 
     List<Disposizione> disposizioniBronze =
         disposizioneDao.findDisposizioneByAbbonamento(abbonamento1);
     assertEquals(3, disposizioniBronze.size());
-    assertEquals(1, disposizioneDao.findDisposizioneByAbbonamento(abbonamento2).size());
-    assertTrue(disposizioneDao.findDisposizioneByAbbonamento(abbonamento3).isEmpty());
+    assertEquals(1, disposizioneDao
+        .findDisposizioneByAbbonamento(abbonamento2)
+        .size());
+    assertTrue(disposizioneDao
+        .findDisposizioneByAbbonamento(abbonamento3)
+        .isEmpty());
   }
 }

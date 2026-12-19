@@ -47,7 +47,8 @@ public class FiltroFormTest {
 
   @Test
   public void idCategoriaNonValido() {
-    Set<ConstraintViolation<FiltroForm>> violations = validate(new FiltroForm(0L, null, null, null));
+    Set<ConstraintViolation<FiltroForm>> violations =
+        validate(new FiltroForm(0L, null, null, null));
 
     assertEquals(1, violations.size());
     assertTrue(hasMessage(violations, "IdCategoria deve essere maggiore o uguale a 1."));
@@ -55,7 +56,8 @@ public class FiltroFormTest {
 
   @Test
   public void prezzoMinimoNonValido() {
-    Set<ConstraintViolation<FiltroForm>> violations = validate(new FiltroForm(null, 0f, null, null));
+    Set<ConstraintViolation<FiltroForm>> violations =
+        validate(new FiltroForm(null, 0f, null, null));
 
     assertEquals(1, violations.size());
     assertTrue(hasMessage(violations, "Prezzo minimo deve essere maggiore o uguale a 1."));
@@ -92,7 +94,7 @@ public class FiltroFormTest {
   }
 
   @Test
-  public void prezzoMinimoSenzaPrezzoMassimoEValido() {
+  public void prezzoMinimoSenzaPrezzoMassimoValido() {
     assertTrue(validate(new FiltroForm(null, 10f, null, null)).isEmpty());
   }
 }

@@ -33,6 +33,9 @@ public class CatalogoTest {
   private Categoria bevande;
   private Categoria succhi;
 
+  /**
+   * Popola il catalogo con categorie e prodotti di prova.
+   */
   @BeforeEach
   public void setUp() {
     bevande = categoriaDao.save(new Categoria("Bevande gassate"));

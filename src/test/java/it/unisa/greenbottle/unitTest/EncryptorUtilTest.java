@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 public class EncryptorUtilTest {
 
   @Test
-  public void cifraEDecifraRestituisceTestoOriginale() {
+  public void cifraDecifraRestituisceTestoOriginale() {
     String testo = "PasswordSegreta1!";
 
     String cifrato = EncryptorUtil.encrypt(testo);
@@ -24,7 +24,7 @@ public class EncryptorUtilTest {
   }
 
   @Test
-  public void cifraEDecifraStringaVuota() {
+  public void cifraDecifraStringaVuota() {
     String cifrato = EncryptorUtil.encrypt("");
 
     assertEquals("", EncryptorUtil.decrypt(cifrato));
@@ -40,7 +40,8 @@ public class EncryptorUtilTest {
 
   @Test
   public void cifraTestoNullLanciaEccezione() {
-    RuntimeException exception = assertThrows(RuntimeException.class, () -> EncryptorUtil.encrypt(null));
+    RuntimeException exception =
+        assertThrows(RuntimeException.class, () -> EncryptorUtil.encrypt(null));
 
     assertTrue(exception.getMessage().contains("Errore durante la crittografia"));
   }
