@@ -1,5 +1,9 @@
 package it.unisa.greenbottle.dataJPATests;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import it.unisa.greenbottle.storage.accessoStorage.dao.ClienteDao;
 import it.unisa.greenbottle.storage.accessoStorage.entity.Cliente;
 import it.unisa.greenbottle.storage.areaPersonaleStorage.dao.IndirizzoDao;
@@ -41,7 +45,7 @@ public class OrdineTest {
   private ClienteDao clienteDao;
 
   private final Cliente clienteTest =
-      new Cliente("mario.rossi@gmail.com", "asdfASDF1234!", "Mario", "Rossi", 0, 0, null, null);
+      new Cliente("mario.rossi@gmail.com", "Password1!", "Mario", "Rossi", 0, 0, null, null);
 
   private final Indirizzo indirizzoTest =
       new Indirizzo("Via Roma", 5, "Potenza", "PZ", "85100", clienteTest);
@@ -53,19 +57,13 @@ public class OrdineTest {
   private final Prodotto[] arrayProdottiTest = new Prodotto[] {
       prodottoTest,
       new Prodotto("Acqua frizzante", "Acqua frizzante naturale", null, 0.5f, 1000, categoriaTest),
-      new Prodotto("Acqua tonica", "Acqua tonica naturale", null, 0.5f, 1000, categoriaTest),
-      new Prodotto("Acqua gassata", "Acqua gassata naturale", null, 0.5f, 1000, categoriaTest),
-      new Prodotto("Acqua liscia", "Acqua liscia naturale", null, 0.5f, 1000, categoriaTest),
-      new Prodotto("Fantasia", "Fantasia naturale", null, 0.5f, 1000, categoriaTest),
-      new Prodotto("Acqua intostata", "Acqua intostata naturale", null, 0.5f, 1000, categoriaTest),
-      new Prodotto("Aranzata", "Aranzata naturale", null, 0.5f, 1000, categoriaTest)
+      new Prodotto("Acqua tonica", "Acqua tonica naturale", null, 0.5f, 1000, categoriaTest)
   };
   private final List<Prodotto> prodottiTest = Arrays.asList(arrayProdottiTest);
   private final Set<Composizione> composizioniTest = new HashSet<>();
 
   @Test
   public void createOrdine() {
-
     clienteDao.save(clienteTest);
     indirizzoDao.save(indirizzoTest);
     prodottoDao.save(prodottoTest);
@@ -89,9 +87,9 @@ public class OrdineTest {
 
     Optional<Ordine> o2 = ordineDao.findById(ordineTest.getId());
 
-    assert o2.isPresent() && ordineTest.equals(o2.get());
-
-    System.out.println("Saved Ordine: " + o2.get());
+    assertTrue(o2.isPresent());
+    assertEquals(ordineTest, o2.get());
+    assertEquals(1.0f, o2.get().getPrezzo(), 0.001f);
   }
 
   @Test
@@ -119,19 +117,18 @@ public class OrdineTest {
     ordineDao.save(ordineTest);
 
     Optional<Ordine> retrievedOrdine = ordineDao.findById(ordineTest.getId());
-    assert retrievedOrdine.isPresent();
+    assertTrue(retrievedOrdine.isPresent());
 
     Ordine savedOrdine = retrievedOrdine.get();
-
-    assert savedOrdine.getComposizioni() != null && !savedOrdine.getComposizioni().isEmpty();
-    System.out.println("Retrieved Composizioni: " + savedOrdine.getComposizioni());
+    assertNotNull(savedOrdine.getComposizioni());
+    assertEquals(2, savedOrdine.getComposizioni().size());
+    assertEquals(51.0f, savedOrdine.getPrezzo(), 0.001f);
 
     for (Composizione composizione : savedOrdine.getComposizioni()) {
-      Prodotto prodotto = composizione.getProdotto();
-      assert prodottiTest.contains(prodotto);
-
-      System.out.println("Composizione: " + composizione);
-      System.out.println("Product in Composizione: " + prodotto);
+      assertTrue(prodottiTest.contains(composizione.getProdotto()));
+      assertTrue(composizione.getQuantita() > 0);
     }
+    assertEquals(998, prodottiTest.getFirst().getQuantita());
+    assertEquals(900, prodottiTest.get(1).getQuantita());
   }
 }
