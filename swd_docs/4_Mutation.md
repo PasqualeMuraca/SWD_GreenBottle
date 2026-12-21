@@ -1,6 +1,6 @@
 # Mutation Testing con PITest
 
-[![Mutation Score](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPasqualeMuraca%2FSWD_GreenBottle%2Fbadges%2Fmutation.json)](../README.md)
+[![Mutation Tests](https://github.com/PasqualeMuraca/SWD_GreenBottle/actions/workflows/mutation.yml/badge.svg)](../README.md)
 
 Report locale generato in `target/pit-reports/index.html` (HTML) e
 `target/pit-reports/mutations.xml` (XML). La directory `target/` non è
@@ -35,10 +35,11 @@ L'ordine è importante: PITest usa le classi compilate da Maven; dopo
 `mutationCoverage` il report HTML/XML viene caricato come artifact in CI e il
 goal fallisce se la mutation score scende sotto l'80%.
 
-Su push sul branch `master` il workflow calcola la mutation score da
-`target/pit-reports/mutations.xml` e aggiorna `mutation.json` sul branch
-`badges`; il badge Shields del README legge quel file, quindi il valore è
-generato dalla pipeline e non hardcodato.
+PITest gira in un workflow dedicato, `.github/workflows/mutation.yml`, su push
+e pull request verso `master`. Il badge del README è il badge nativo del
+workflow e mostra l'esito del gate (`passing`/`failing`); il report HTML/XML
+resta scaricabile come artifact `pitest-reports`. Il punteggio numerico di
+riferimento è riportato in questo documento.
 
 ## Risultati
 
