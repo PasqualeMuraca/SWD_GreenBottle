@@ -1,6 +1,7 @@
 package it.unisa.greenbottle.unitTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -155,6 +156,74 @@ class CreazioneOrdineControllerTest {
   }
 
   @Test
+  void postConCarrelloVuotoRestituisceFallback() throws Exception {
+    when(sessionCliente.getCliente()).thenReturn(Optional.of(new Cliente()));
+    when(sessionCarrello.getCarrello()).thenReturn(Map.of());
+    ExtendedModelMap model = new ExtendedModelMap();
+
+    String view = controller.post(formOrdine(4L), bindingResult, model,
+        new MockHttpServletResponse());
+
+    assertEquals("redirect:/", view);
+    assertEquals("Il carrello è vuoto", model.getAttribute("errore"));
+    verifyNoInteractions(prodottoDao);
+    verifyNoInteractions(ordineDao);
+  }
+
+  @Test
+  void quantitaUgualeAllaDisponibilitaCreaOrdine() throws Exception {
+    Cliente cliente = new Cliente();
+    Indirizzo indirizzo = new Indirizzo();
+    Prodotto prodotto = new Prodotto("Acqua", "Naturale", null, 2.5f, 3,
+        new Categoria("Bevande"));
+    when(sessionCliente.getCliente()).thenReturn(Optional.of(cliente));
+    when(sessionCarrello.getCarrello()).thenReturn(Map.of(1L, 3));
+    when(prodottoDao.findProdottoById(1L)).thenReturn(Optional.of(prodotto));
+    when(indirizzoDao.findIndirizzoById(4L)).thenReturn(Optional.of(indirizzo));
+    when(ordineDao.save(any(Ordine.class))).thenAnswer(invocation -> {
+      Ordine ordine = invocation.getArgument(0);
+      ordine.setId(20L);
+      return ordine;
+    });
+
+    String view = controller.post(formOrdine(4L), bindingResult, new ExtendedModelMap(),
+        new MockHttpServletResponse());
+
+    assertEquals("redirect:/areaPersonale/visualizzaStatoOrdine?id=20", view);
+    verify(ordineDao).save(any(Ordine.class));
+    verify(sessionCarrello).clearCarrello();
+  }
+
+  @Test
+  void ordineConSupportoSalvaOrdineDiSupporto() throws Exception {
+    Cliente cliente = new Cliente();
+    Indirizzo indirizzo = new Indirizzo();
+    Prodotto prodotto = new Prodotto("Acqua", "Naturale", null, 2.5f, 5,
+        new Categoria("Bevande"));
+    when(sessionCliente.getCliente()).thenReturn(Optional.of(cliente));
+    when(sessionCarrello.getCarrello()).thenReturn(Map.of(1L, 1));
+    when(prodottoDao.findProdottoById(1L)).thenReturn(Optional.of(prodotto));
+    when(indirizzoDao.findIndirizzoById(4L)).thenReturn(Optional.of(indirizzo));
+    when(ordineDao.save(any(Ordine.class))).thenAnswer(invocation -> {
+      Ordine ordine = invocation.getArgument(0);
+      ordine.setId(20L);
+      return ordine;
+    });
+    OrdineForm form = new OrdineForm("1234-5678-9012-3456", "12/27", "123", "Mario Rossi",
+        4L, true, false, "Supporto");
+
+    final String view = controller.post(form, bindingResult, new ExtendedModelMap(),
+        new MockHttpServletResponse());
+
+    ArgumentCaptor<Ordine> captor = ArgumentCaptor.forClass(Ordine.class);
+    verify(ordineDao).save(captor.capture());
+    assertTrue(captor.getValue().isSupporto());
+    assertFalse(captor.getValue().isRitiro());
+    assertEquals("Supporto", captor.getValue().getDescrizione());
+    assertEquals("redirect:/areaPersonale/visualizzaStatoOrdine?id=20", view);
+  }
+
+  @Test
   void quantitaInsufficienteNonCreaNeSvuotaCarrello() throws Exception {
     Prodotto prodotto = new Prodotto("Acqua", "Naturale", null, 2.5f, 2,
         new Categoria("Bevande"));
@@ -163,8 +232,10 @@ class CreazioneOrdineControllerTest {
     when(prodottoDao.findProdottoById(1L)).thenReturn(Optional.of(prodotto));
     MockHttpServletResponse response = new MockHttpServletResponse();
 
-    controller.post(formOrdine(4L), bindingResult, new ExtendedModelMap(), response);
+    String view = controller.post(formOrdine(4L), bindingResult, new ExtendedModelMap(),
+        response);
 
+    assertEquals("redirect:/", view);
     assertTrue(response.getErrorMessage().contains("non disponibile in quantità richiesta"));
     assertEquals(HttpServletResponse.SC_BAD_REQUEST, response.getStatus());
     verify(ordineDao, never()).save(any(Ordine.class));

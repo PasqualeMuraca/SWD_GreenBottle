@@ -11,6 +11,7 @@ import it.unisa.greenbottle.controller.ordineControl.util.SessionCarrello;
 import it.unisa.greenbottle.storage.catalogoStorage.dao.ProdottoDao;
 import it.unisa.greenbottle.storage.catalogoStorage.entity.Categoria;
 import it.unisa.greenbottle.storage.catalogoStorage.entity.Prodotto;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -106,7 +107,10 @@ public class SessionCarrelloTest {
 
   @Test
   public void carrelloRealeVuotoSeCarrelloVuoto() {
-    assertTrue(sessionCarrello.getRealCarrello().isEmpty());
+    Map<Prodotto, Integer> carrelloReale = sessionCarrello.getRealCarrello();
+
+    assertTrue(carrelloReale.isEmpty());
+    assertTrue(carrelloReale instanceof HashMap);
     verifyNoInteractions(prodottoDao);
   }
 }

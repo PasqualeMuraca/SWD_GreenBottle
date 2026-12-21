@@ -14,12 +14,21 @@ import it.unisa.greenbottle.storage.catalogoStorage.dao.ProdottoDao;
 import it.unisa.greenbottle.storage.catalogoStorage.dao.RecensioneDao;
 import it.unisa.greenbottle.storage.catalogoStorage.entity.Categoria;
 import it.unisa.greenbottle.storage.catalogoStorage.entity.Prodotto;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -100,6 +109,76 @@ class VisualizzaCatalogoControllerTest {
   }
 
   @Test
+  void filtroSoloPrezzoMinimoCostruisceLaSpecifica() throws Exception {
+    Specification<Prodotto> spec = eseguiValutaSpecifica(new FiltroForm(null, 2f, null, null));
+    Root<Prodotto> root = Mockito.mock(Root.class);
+    CriteriaBuilder cb = Mockito.mock(CriteriaBuilder.class);
+    Path<Float> path = Mockito.mock(Path.class);
+    Predicate predicate = Mockito.mock(Predicate.class);
+    Mockito.doReturn(path).when(root).get("prezzo");
+    when(cb.greaterThanOrEqualTo(ArgumentMatchers.<Expression<Float>>any(),
+        ArgumentMatchers.eq(2f))).thenReturn(predicate);
+
+    assertEquals(predicate, spec.toPredicate(root, Mockito.mock(CriteriaQuery.class), cb));
+    verify(root).get("prezzo");
+    verify(cb).greaterThanOrEqualTo(ArgumentMatchers.<Expression<Float>>any(),
+        ArgumentMatchers.eq(2f));
+  }
+
+  @Test
+  void filtroSoloPrezzoMassimoCostruisceLaSpecifica() throws Exception {
+    Specification<Prodotto> spec = eseguiValutaSpecifica(new FiltroForm(null, null, 8f, null));
+    Root<Prodotto> root = Mockito.mock(Root.class);
+    CriteriaBuilder cb = Mockito.mock(CriteriaBuilder.class);
+    Path<Float> path = Mockito.mock(Path.class);
+    Predicate predicate = Mockito.mock(Predicate.class);
+    Mockito.doReturn(path).when(root).get("prezzo");
+    when(cb.lessThanOrEqualTo(ArgumentMatchers.<Expression<Float>>any(),
+        ArgumentMatchers.eq(8f))).thenReturn(predicate);
+
+    assertEquals(predicate, spec.toPredicate(root, Mockito.mock(CriteriaQuery.class), cb));
+    verify(root).get("prezzo");
+    verify(cb).lessThanOrEqualTo(ArgumentMatchers.<Expression<Float>>any(),
+        ArgumentMatchers.eq(8f));
+  }
+
+  @Test
+  void filtroSoloMediaCostruisceLaSpecifica() throws Exception {
+    Specification<Prodotto> spec = eseguiValutaSpecifica(new FiltroForm(null, null, null, 4f));
+    Root<Prodotto> root = Mockito.mock(Root.class);
+    CriteriaBuilder cb = Mockito.mock(CriteriaBuilder.class);
+    Path<Float> path = Mockito.mock(Path.class);
+    Predicate predicate = Mockito.mock(Predicate.class);
+    Mockito.doReturn(path).when(root).get("mediaVoti");
+    when(cb.greaterThanOrEqualTo(ArgumentMatchers.<Expression<Float>>any(),
+        ArgumentMatchers.eq(4f))).thenReturn(predicate);
+
+    assertEquals(predicate, spec.toPredicate(root, Mockito.mock(CriteriaQuery.class), cb));
+    verify(root).get("mediaVoti");
+    verify(cb).greaterThanOrEqualTo(ArgumentMatchers.<Expression<Float>>any(),
+        ArgumentMatchers.eq(4f));
+  }
+
+  @Test
+  void filtroSoloCategoriaCostruisceLaSpecifica() throws Exception {
+    Categoria categoria = new Categoria("Bevande");
+    when(categoriaDao.findCategoriaById(1L)).thenReturn(Optional.of(categoria));
+
+    Specification<Prodotto> spec = eseguiValutaSpecifica(new FiltroForm(1L, null, null, null));
+    Root<Prodotto> root = Mockito.mock(Root.class);
+    CriteriaBuilder cb = Mockito.mock(CriteriaBuilder.class);
+    Path<Categoria> path = Mockito.mock(Path.class);
+    Predicate predicate = Mockito.mock(Predicate.class);
+    Mockito.doReturn(path).when(root).get("categoria");
+    when(cb.equal(ArgumentMatchers.any(Expression.class), ArgumentMatchers.eq(categoria)))
+        .thenReturn(predicate);
+
+    assertEquals(predicate, spec.toPredicate(root, Mockito.mock(CriteriaQuery.class), cb));
+    verify(root).get("categoria");
+    verify(cb).equal(ArgumentMatchers.any(Expression.class), ArgumentMatchers.eq(categoria));
+  }
+
+  @Test
   void categoriaAssenteInterrompeLaRicerca() throws Exception {
     when(categoriaDao.findCategoriaById(77L)).thenReturn(Optional.empty());
     MockHttpServletResponse response = new MockHttpServletResponse();
@@ -111,5 +190,17 @@ class VisualizzaCatalogoControllerTest {
     assertEquals(404, response.getStatus());
     verify(prodottoDao, never())
         .findAll(org.mockito.ArgumentMatchers.<Specification<Prodotto>>any());
+  }
+
+  private Specification<Prodotto> eseguiValutaSpecifica(FiltroForm form) throws Exception {
+    when(prodottoDao.findAll(ArgumentMatchers.<Specification<Prodotto>>any()))
+        .thenReturn(List.of());
+    when(categoriaDao.findAll()).thenReturn(List.of());
+
+    controller.get(form, bindingResult, new ExtendedModelMap(), new MockHttpServletResponse());
+
+    ArgumentCaptor<Specification<Prodotto>> captor = ArgumentCaptor.forClass(Specification.class);
+    verify(prodottoDao).findAll(captor.capture());
+    return captor.getValue();
   }
 }
