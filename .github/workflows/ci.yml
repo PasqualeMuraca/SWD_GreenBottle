@@ -76,6 +76,15 @@ jobs:
           flags: unittests
           fail_ci_if_error: false
 
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
+          files: ./target/surefire-reports/TEST-*.xml
+          fail_ci_if_error: false
+
       - name: Run PITest mutation testing
         run: ./mvnw -B org.pitest:pitest-maven:mutationCoverage
 
