@@ -134,9 +134,12 @@ class VisualizzaStoricoOrdiniControllerTest {
   @Test
   void dateVuoteUsanoIntervalloPredefinito() throws Exception {
     Cliente cliente = new Cliente();
-    Ordine ordine = ordineConData("2024-06-01 12:00:00");
+    Ordine incluso = ordineConData("2024-06-01 12:00:00");
+    Ordine primaDelMinimo = ordineConData("2022-12-31 23:59:59");
+    Ordine dopoLaFine = ordineConData("2999-01-01 00:00:00");
     when(sessionCliente.getCliente()).thenReturn(Optional.of(cliente));
-    when(ordineDao.findOrdineByCliente(cliente)).thenReturn(List.of(ordine));
+    when(ordineDao.findOrdineByCliente(cliente))
+        .thenReturn(List.of(primaDelMinimo, incluso, dopoLaFine));
     ExtendedModelMap model = new ExtendedModelMap();
 
     String view = controller.get(new DataForm("", ""), bindingResult, model,

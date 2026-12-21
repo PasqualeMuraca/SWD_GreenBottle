@@ -1,6 +1,7 @@
 package it.unisa.greenbottle.unitTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -179,12 +180,16 @@ class CreazioneOrdineControllerTest {
     when(sessionCarrello.getCarrello()).thenReturn(Map.of(1L, 3));
     when(prodottoDao.findProdottoById(1L)).thenReturn(Optional.of(prodotto));
     when(indirizzoDao.findIndirizzoById(4L)).thenReturn(Optional.of(indirizzo));
-    when(ordineDao.save(any(Ordine.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    when(ordineDao.save(any(Ordine.class))).thenAnswer(invocation -> {
+      Ordine ordine = invocation.getArgument(0);
+      ordine.setId(20L);
+      return ordine;
+    });
 
     String view = controller.post(formOrdine(4L), bindingResult, new ExtendedModelMap(),
         new MockHttpServletResponse());
 
-    assertTrue(view.startsWith("redirect:/areaPersonale/visualizzaStatoOrdine?id="));
+    assertEquals("redirect:/areaPersonale/visualizzaStatoOrdine?id=20", view);
     verify(ordineDao).save(any(Ordine.class));
     verify(sessionCarrello).clearCarrello();
   }
@@ -207,12 +212,14 @@ class CreazioneOrdineControllerTest {
     OrdineForm form = new OrdineForm("1234-5678-9012-3456", "12/27", "123", "Mario Rossi",
         4L, true, false, "Supporto");
 
-    String view = controller.post(form, bindingResult, new ExtendedModelMap(),
+    final String view = controller.post(form, bindingResult, new ExtendedModelMap(),
         new MockHttpServletResponse());
 
     ArgumentCaptor<Ordine> captor = ArgumentCaptor.forClass(Ordine.class);
     verify(ordineDao).save(captor.capture());
     assertTrue(captor.getValue().isSupporto());
+    assertFalse(captor.getValue().isRitiro());
+    assertEquals("Supporto", captor.getValue().getDescrizione());
     assertEquals("redirect:/areaPersonale/visualizzaStatoOrdine?id=20", view);
   }
 
