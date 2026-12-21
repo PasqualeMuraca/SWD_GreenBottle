@@ -1,5 +1,9 @@
 # GreenBottle
 
+[![CI/CD Pipeline](https://github.com/PasqualeMuraca/SWD_GreenBottle/actions/workflows/ci.yml/badge.svg)](https://github.com/PasqualeMuraca/SWD_GreenBottle/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/PasqualeMuraca/SWD_GreenBottle/branch/master/graph/badge.svg)](swd_docs/4_Coverage.md)
+[![Mutation Score](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPasqualeMuraca%2FSWD_GreenBottle%2Fbadges%2Fmutation.json)](swd_docs/4_Mutation.md)
+
 <p align = "center">
   <img src = "https://github.com/losor2002/GreenBottle/blob/master/src/main/resources/static/img/Logo.png" width="256" height="256">
 </p>
@@ -28,6 +32,8 @@ courses of Computer Science at University of Salerno.
 * **Lab 1 – CI/CD:** [CICD.md](swd_docs/1_CICD.md)
 * **Lab 2a – Containerization:** [Docker.md](swd_docs/2_Docker.md)
 * **Lab 3 – Testing:** [testing.md](swd_docs/3_Testing.md)
+* **Lab 4 - Code coverage:** [4_Coverage.md](swd_docs/4_Coverage.md)
+* **Lab 4 - Mutation testing:** [4_Mutation.md](swd_docs/4_Mutation.md)
 
 
 # Software engineering (old)
