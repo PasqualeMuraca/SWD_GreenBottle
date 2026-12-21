@@ -11,8 +11,6 @@ La pipeline `CI/CD Pipeline` verifica ad ogni modifica che il progetto (Spring B
 4. produca il JAR eseguibile;
 5. renda il JAR scaricabile come artefatto.
 
-Nonostante il nome, non c'è alcuna fase di deploy: il workflow si ferma a build e test.
-
 ## Trigger
 
 ```yaml
