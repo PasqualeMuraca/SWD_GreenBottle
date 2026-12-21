@@ -13,6 +13,9 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     name: Build and Test with Java 21
+    timeout-minutes: 20
+    permissions:
+      contents: write
 
     services:
       mysql:
@@ -45,8 +48,8 @@ jobs:
       - name: Check code style
         run: ./mvnw -B checkstyle:check
 
-      - name: Run tests
-        run: ./mvnw -B clean test
+      - name: Run tests with JaCoCo quality gates
+        run: ./mvnw -B clean verify
 
       - name: Upload test reports
         uses: actions/upload-artifact@v4
@@ -55,6 +58,69 @@ jobs:
           name: surefire-reports
           path: target/surefire-reports/
           retention-days: 30
+
+      - name: Upload JaCoCo coverage report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jacoco-reports
+          path: target/site/jacoco/
+          retention-days: 30
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        if: always()
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./target/site/jacoco/jacoco.xml
+          flags: unittests
+          fail_ci_if_error: false
+
+      - name: Run PITest mutation testing
+        run: ./mvnw -B org.pitest:pitest-maven:mutationCoverage
+
+      - name: Upload PITest mutation report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pitest-reports
+          path: target/pit-reports/
+          retention-days: 30
+
+      - name: Publish mutation score badge
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse("target/pit-reports/mutations.xml").getroot()
+          mutations = root.findall("mutation")
+          total = len(mutations)
+          detected = sum(1 for m in mutations if m.get("detected") == "true")
+          score = round(detected * 100 / total, 1) if total else 0.0
+          color = "brightgreen" if score >= 80 else "yellow" if score >= 60 else "red"
+          badge = {
+              "schemaVersion": 1,
+              "label": "mutation score",
+              "message": f"{score}%",
+              "color": color,
+              "cacheSeconds": 300,
+          }
+          with open("mutation.json", "w", encoding="utf-8") as out:
+              json.dump(badge, out, indent=2)
+          PY
+          mkdir -p badge-branch
+          mv mutation.json badge-branch/
+          cd badge-branch
+          git init -b badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mutation.json
+          git commit -m "chore: update mutation score badge"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
 
       - name: Build application
         run: ./mvnw -B package -DskipTests
