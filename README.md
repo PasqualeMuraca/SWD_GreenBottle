@@ -29,9 +29,9 @@ courses of Computer Science at University of Salerno.
 ## Software Dependability
 
 ### Lab documentation
-* **Lab 1 – CI/CD:** [CICD.md](swd_docs/1_CICD.md)
-* **Lab 2a – Containerization:** [Docker.md](swd_docs/2_Docker.md)
-* **Lab 3 – Testing:** [testing.md](swd_docs/3_Testing.md)
+* **Lab 1 – CI/CD:** [1_CICD.md](swd_docs/1_CICD.md)
+* **Lab 2a – Containerization:** [2_Docker.md](swd_docs/2_Docker.md)
+* **Lab 3 – Testing:** [3_Testing.md](swd_docs/3_Testing.md)
 * **Lab 4 - Code coverage:** [4_Coverage.md](swd_docs/4_Coverage.md) | **Mutation testing:** [4_Mutation.md](swd_docs/4_Mutation.md)
 
 
@@ -44,7 +44,7 @@ courses of Computer Science at University of Salerno.
 * **Michael Marino**                 - *Developer*         - [Miky1071](https://github.com/Miky1071)
 * **Giovanni Ruocco**                - *Developer*         - [GiRuni](https://github.com/GiRuni)
 * **Pasquale Muraca**                - *Developer*         - [PasqualeMuraca](https://github.com/PasqualeMuraca)
-* **Pietro D'antuono**               - *Developer*         - [PDant17](https://github.com/PDant17)
+* **Pietro D'Antuono**               - *Developer*         - [PDant17](https://github.com/PDant17)
 * **Stefano Cozzolino**              - *Developer*         - [Ser1zard](https://github.com/Ser1zard)
 * **Fabio Catello Ponticelli**       - *Developer*         - [Boh0263](https://github.com/Boh0263)
 * **Giuseppe Pastena**               - *Developer*         - [GiuseppePastena23](https://github.com/GiuseppePastena23)
