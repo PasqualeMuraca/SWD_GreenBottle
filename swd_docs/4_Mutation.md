@@ -2,103 +2,71 @@
 
 [![Mutation Tests](https://github.com/PasqualeMuraca/SWD_GreenBottle/actions/workflows/mutation.yml/badge.svg)](../README.md)
 
-Report locale generato in `target/pit-reports/index.html` (HTML) e
-`target/pit-reports/mutations.xml` (XML). La directory `target/` non è
-versionata: i dati seguenti si riferiscono all'ultima esecuzione completa.
+Questo documento descrive la configurazione di **PITest** e l'analisi dei mutanti generati.
+I report `index.html` e `mutations.xml` sono prodotti in `target/pit-reports/`; poiché la directory `target/` non è
+versionata,
+i dati riportati si riferiscono all'ultima esecuzione completa.
 
 ## Configurazione
 
-Plugin `org.pitest:pitest-maven` versione **1.30.2** in `pom.xml`, con
-dipendenza `org.pitest:pitest-junit5-plugin` versione **1.2.3** per JUnit 5.
+Per verificare la reale capacità dei test di unità di rilevare regressioni nel codice applicativo, è stato integrato nel
+`pom.xml` il plugin `pitest-maven` (versione 1.30.2), con dipendenza `pitest-junit5-plugin` (versione 1.2.3) per JUnit
+5:
 
-| Parametro | Valore |
-|---|---|
-| `targetClasses` | `it.unisa.greenbottle.*` |
-| `targetTests` | `it.unisa.greenbottle.*` |
-| `mutationThreshold` | 80% |
-| `coverageThreshold` | 80% |
-| `timeoutConstant` | 5000 ms |
-| `timeoutFactor` | 1.5 |
-| `outputFormats` | `HTML`, `XML` |
+- **Perimetro di analisi**: l'analisi di mutazione, in linea con la strategia adottata per la coverage, analizza
+  l'intero
+  progetto (`it.unisa.greenbottle.*` sia per le classi di produzione che per i test).
+- **Operatori di mutazione**: i mutanti predefiniti di PITest sono stati mantenuti ed applicati alle classi di
+  produzione.
+  Sono quindi introdotte modifiche mirate sul bytecode quali inversione dei rami condizionali, rimozione di chiamate a
+  metodi void, alterazione dei valori di ritorno e delle operazioni matematiche e modifiche ai confini relazionali.
+- **Quality Gate**: sia la soglia minima di mutazione (`mutationThreshold`) che quella di copertura
+  (`coverageThreshold`)
+  sono
+  state impostate all'80%, bloccando la build Maven qualora i valori risultino inferiori.
 
-I mutanti predefiniti di PITest (condizioni, boundary, ritorni, chiamate void,
-operazioni matematiche) sono applicati alle classi di produzione; i test
-unitari, web e di persistenza esistenti uccidono i mutanti. I report sono
-prodotti in `target/pit-reports/`.
+## Riproduzione e CI
+
+Per l'esecuzione locale vengono usati i seguenti comandi:
 
 ```bash
 ./mvnw -B clean verify
 ./mvnw -B org.pitest:pitest-maven:mutationCoverage
 ```
 
-L'ordine è importante: PITest usa le classi compilate da Maven; dopo
-`mutationCoverage` il report HTML/XML viene caricato come artifact in CI e il
-goal fallisce se la mutation score scende sotto l'80%.
+che vanno eseguiti in quest'ordine poiché PITest opera su classi precedentemente compilate da Maven.
 
-PITest gira in un workflow dedicato, `.github/workflows/mutation.yml`, su push
-e pull request verso `master`. Il badge del README è il badge nativo del
-workflow e mostra l'esito del gate (`passing`/`failing`); il report HTML/XML
-resta scaricabile come artifact `pitest-reports`. Il punteggio numerico di
-riferimento è riportato in questo documento.
+PITest ha un workflow dedicato, `.github/workflows/mutation.yml`, attivo su push e pull request verso `master`. Il badge
+del
+README è nativo del workflow e mostra l'esito del gate (`passing`/`failing`), mentre il punteggio numerico di
+riferimento è
+presente nel report HTML/XML, che resta scaricabile come artifact.
 
-## Risultati
+## Analisi dei risultati
 
-| Metrica | Valore | Soglia | Esito |
-|---|---|---|---|
-| Mutazioni generate | 334 | – | – |
-| Uccise (KILLED) | 318 (95,2%) | 80% | PASS |
-| Sopravvissute (SURVIVED) | 12 | – | – |
-| Senza copertura (NO_COVERAGE) | 4 | – | – |
-| Test strength | 96,4% (318/330) | – | – |
-| Line coverage classi mutate | 735/762 (96%) | 80% | PASS |
-| Classi | 37 (29 al 100%) | – | – |
+L'esecuzione di PITest sulle 37 classi considerate ha evidenziato risultati molto positivi: su **334 mutazioni generate,
+318 sono state uccise** (`KILLED`), per un *mutation score* del 95,2%. La *line coverage* sulle classi mutate si attesta
+al
+96% (735/762 righe), con una *test strength* del 96,4% (318/330) e ben **29 classi** al 100%. I 109 test selezionati
+hanno
+eseguito complessivamente 448 run di mutazione.
+Per quanto riguarda i 16 mutanti non uccisi, abbiamo 12 sopravvissuti (`SURVIVED`) e 4 senza copertura (`NO_COVERAGE`),
+legati a porzioni di codice non eseguite. Complessivamente, rientrano in tre categorie: boundary/condizioni, chiamate
+void rimosse ed errori/ritorni non coperti.
 
-Tutti i gate PITest sono superati: mutation score **95,2%** e coverage
-**96%**. I 109 test selezionati hanno eseguito 448 run di mutazione.
+## Piano di mantenimento e miglioramento
 
-### Aree con punteggio più basso
+Per consolidare l'affidabilità della suite e prevenire regressioni, i controlli continueranno a far parte della pipeline
+di CI.
+Per quanto riguarda le migliorie future:
 
-| Classe | Uccise / Totali | Score |
-|---|---|---|
-| `RenderCliente` | 8/10 | 80,0% |
-| `AbbonamentoController` | 18/22 | 81,8% |
-| `AggiungiAlCarrelloController` | 5/6 | 83,3% |
-| `VisualizzaStoricoOrdiniController` | 22/26 | 84,6% |
-| `AccettazioneOrdineAdminController` | 7/8 | 87,5% |
-| `RegistrazioneController` | 7/8 | 87,5% |
-| `OrdineBuilder` | 21/23 | 91,3% |
-| `VisualizzaStatoOrdineController` | 17/18 | 94,4% |
-
-Le altre 29 classi sono al 100%.
-
-### Mutanti sopravvissuti o non coperti
-
-- **Boundary/condizioni:** `AccettazioneOrdineAdminController.post` (linea 44,
-  `id <= 0` → `< 0`), `VisualizzaStatoOrdineController.get` (linea 57,
-  `id < 0` → `<= 0`), `AggiungiAlCarrelloController.post` (linea 39,
-  quantità uguale alla disponibilità), `VisualizzaStoricoOrdiniController.get`
-  (linea 117, condizione negata), `AbbonamentoController.get` (linee 78-79,
-  validazione tipo vuoto/SILVER/GOLD).
-- **Chiamate void rimosse:** `VisualizzaStoricoOrdiniController.get` (linee
-  95, 104, 105: `request.setAttribute`), `OrdineBuilder.build` (linee 103,
-  106: `setComposizioni`/`setAdmin`), `RegistrazioneController.post` (linea 84:
-  `response.setStatus`).
-- **Ritorni/errori non coperti:** `AbbonamentoController.post` (linee 152, 154:
-  `sendError` e `return "error"`), `RenderCliente.getImage` (linea 46: `500`),
-  `RenderCliente.loadDefaultImage` (linea 67: `printStackTrace`).
-
-## Piano di miglioramento
-
-1. Aggiungere test di confine con quantità pari allo stock
-   (`AggiungiAlCarrelloController`), `id = 0` per accettazione ordine e
+1. Aggiungere i seguennti test di confine: ordine con quantità pari allo stock, `id = 0` per accettazione ordine e
    visualizzazione stato, e stato `GOLD`/`SILVER` validi e non validi in
    `AbbonamentoController`.
 2. Verificare con assertion esplicite gli attributi impostati su
    `HttpServletRequest` (status e message) e i campi `composizioni`/`admin`
    prodotti da `OrdineBuilder.build`.
-3. Coprire il ramo di errore di `AbbonamentoController.post` (o eliminare il
-   codice morto) e la gestione `IOException`/500 di `RenderCliente` tramite
-   caricamento risorsa iniettabile.
-4. Aggiungere test per il ramo `setStatus(200)` di `RegistrazioneController` e
-   per i casi limite evidenziati; rieseguire PITest in CI per prevenire
-   regressioni.
+3. Coprire il ramo di errore di `AbbonamentoController.post` e la gestione `IOException`/500 di `RenderCliente` tramite
+   il
+   caricamento di risorse iniettabili.
+4. Aggiungere test per il ramo `setStatus(200)` di `RegistrazioneController`.

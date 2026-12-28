@@ -2,75 +2,53 @@
 
 [![Coverage](https://codecov.io/gh/PasqualeMuraca/SWD_GreenBottle/branch/master/graph/badge.svg)](https://app.codecov.io/gh/PasqualeMuraca/SWD_GreenBottle)
 
-Report locale generato da Maven in `target/site/jacoco/index.html` (HTML) e
-`target/site/jacoco/jacoco.xml` (XML, usato da Codecov in CI). La directory
-`target/` non è versionata: i dati di questo documento sono quelli dell'ultima
-esecuzione completa.
+Questo documento descrive la configurazione di **JaCoCo** e l'analisi dei risultati di copertura dei test per
+**GreenBottle**.
+La coverage è disponibile tramite Codecov al seguente link: https://app.codecov.io/gh/PasqualeMuraca/SWD_GreenBottle,
+mentre i report sono generati in `target/site/jacoco/`. La directory `target/`, inoltre, non è versionata quindi i dati
+riportati fanno riferimento all'ultima esecuzione.
 
 ## Configurazione
 
-Plugin `org.jacoco:jacoco-maven-plugin` versione **0.8.16** in `pom.xml`:
+L'analisi della code coverage è affidata al plugin `jacoco-maven-plugin`, versione 0.8.16, e configurato nel `pom.xml`
+con
+tre esecuzioni configurate:
 
-| Execution | Fase | Goal | Funzione |
-|---|---|---|---|
-| `prepare-agent` | `initialize` | `prepare-agent` | Strumenta i test tramite la property `jacoco.argLine` |
-| `report` | `test` | `report` | Genera report HTML e XML in `target/site/jacoco` |
-| `check` | `verify` | `check` | Verifica i quality gate e fa fallire la build se violati |
+- `prepare-agent` (fase `initialize`): strumenta i test tramite la property `jacoco.argLine`;
+- `report` (fase `test`): genera i report HTML ed XML in `target/site/jacoco`;
+- `check` (fase `verify`): verifica i quality gate e fa fallire la build in caso di violazione.
 
-Quality gate (elemento `BUNDLE`, cioè l'intero progetto):
+## Soglie impostate
 
-| Contatore | Soglia minima |
-|---|---|
-| `LINE` (COVEREDRATIO) | 80% |
-| `BRANCH` (COVEREDRATIO) | 75% |
-| `CLASS` (COVEREDRATIO) | 100% |
+È stato scelto di applicare la coverage all'intero progetto, per cui usiamo l'elemento `BUNDLE`, e abbiamo selezionato
+le
+seguenti soglie:
 
-In `maven-surefire-plugin` l'argLine usa `@{jacoco.argLine}` (late property
-replacement) insieme all'agent Mockito e a `-Xshare:off`, così l'esecuzione
-standalone di PITest non fallisce quando la property non è ancora impostata.
+- `Line`: minimo 80%
+- `Branch`: minimo 75%
+- `Class`: 100%
 
-## Risultati (215 test, tutti verdi)
+Inoltre, in `maven-surefire-plugin` l'`argLine` usa `@{jacoco.argLine}` (per effettuare late property replacement)
+insieme
+all'agent Mockito e a `-Xshare:off`, così che l'esecuzione standalone di PITest non fallisca quando la property non è
+ancora impostata.
 
-| Contatore | Coperti / Totali | Percentuale | Soglia | Esito |
-|---|---|---|---|---|
-| Istruzioni | 3024 / 3059 | 98,9% | – | – |
-| Linee | 775 / 787 | 98,5% | 80% | PASS |
-| Branch | 216 / 228 | 94,7% | 75% | PASS |
-| Metodi | 146 / 149 | 98,0% | – | – |
-| Classi | 51 / 51 | 100% | 100% | PASS |
+## Analisi dei risultati
 
-Tutti i gate JaCoCo sono superati (`mvnw clean verify` termina con BUILD SUCCESS).
+A seguito del rafforzamento dei test di unità preesistenti e dell'aggiunta dei nuovi (per un totale di 215 test), i
+quality gate sono tutti superati con successo (build terminata con `BUILD SUCCESS`):
 
-### Classi con copertura più bassa
+- Line coverage al 98,5% (775/787).
+- Branch coverage al 94,7% (216/228).
+- Class coverage al 100% (51/51).
+- Vale la pensa specificare anche la coverage per le istruzioni (98,9%) ed i metodi (98,0%).
 
-| Classe | Linee | Branch | Note |
-|---|---|---|---|
-| `GreenBottleApplication` | 1/3 (33,3%) | 100% | `main` non testato |
-| `RenderCliente` | 13/17 (76,5%) | 5/6 (83,3%) | ramo 500 e `IOException` non coperti |
-| `EncryptorUtil` | 14/15 (93,3%) | 100% | costruttore implicito non eseguito |
-| `AbbonamentoController` | 45/47 (95,7%) | 18/22 (81,8%) | ramo di errore `post` non coperto |
-| `OrdineDirector` | 47/48 (97,9%) | 100% | costruttore implicito non eseguito |
-| `CreazioneOrdineController` | 103/105 (98,1%) | 37/40 (92,5%) | `typeMismatch` generico non testato |
-| `VisualizzaCatalogoController` | 41/41 (100%) | 15/16 (93,8%) | un branch non coperto |
+Per quanto riguarda metodi e righe non coperte, si tratta principalmente di:
 
-Altre classi con branch parzialmente scoperti: `LogoutController` (2/4),
-`SessionCarrello` (17/18), `CreazioneOrdineController` (37/40) e
-`AbbonamentoController` (18/22).
-
-### Metodi/righe non coperti
-
-- `GreenBottleApplication.main` (linea 13).
-- `OrdineDirector.<init>` e `EncryptorUtil.<init>` (costruttori di default).
-- `RenderCliente.getImage`: ritorno `500 INTERNAL_SERVER_ERROR` (linea 46) e
-  `RenderCliente.loadDefaultImage`: gestione `IOException` (linee 65-68).
-- `CreazioneOrdineController.post`: messaggio `typeMismatch` generico per campi
-  diversi da `isSupporto`/`isRitiro` (linee 136-137).
-- `AbbonamentoController.post`: ramo `else` con `sendError(404)` e `return "error"`
-  (linee 152-154), oggi non raggiungibile dal normale flusso MVC.
-- Branch mancanti in `SessionCarrello.getRealCarrello` (linea 35),
-  `VisualizzaCatalogoController` (linea 90), `LogoutController` (linee 32/35),
-  `AbbonamentoController.get` (linee 78-79) e `CreazioneOrdineController`
-  (linee 84, 131, 155).
+- Costruttori impliciti non eseguiti in `OrdineDirector` ed `EncryptorUtil`, oltre al metodo `main` in
+  `GreenBottleApplication`.
+- Branch non raggiungibili dal normale flusso MVC, come `AbbonamentoController.post`, o casi di errori specifici come il
+  ramo 500 con `IOException` in `RenderCliente`.
 
 ## Riproduzione e CI
 
@@ -78,20 +56,20 @@ Altre classi con branch parzialmente scoperti: `LogoutController` (2/4),
 ./mvnw -B clean verify          # test + report JaCoCo + quality gate
 ```
 
-In `.github/workflows/ci.yml` il job esegue `clean verify`, pubblica HTML/XML
-come artifact e carica `target/site/jacoco/jacoco.xml` su Codecov usando il
-segreto `CODECOV_TOKEN`. Il badge Codecov nell'anteprima del README punta a
-questo documento.
+In `.github/workflows/ci.yml` il job esegue `clean verify`, pubblica i file HTML/XML
+come artifact e carica `target/site/jacoco/jacoco.xml` su Codecov usando il token segreto `CODECOV_TOKEN`. Il badge
+Codecov nell'anteprima di questo README punta a
+tale documento.
 
-## Piano di miglioramento
+## Piano di mantenimento e miglioramento della coverage
+
+Per consolidare l'affidabilità della suite e prevenire regressioni, i controlli con JaCoCo resteranno attivi nella
+pipeline.
+Per quanto riguarda le migliorie future:
 
 1. Testare il ramo 500 di `RenderCliente` rendendo iniettabile il caricamento
-   dell'immagine di default (es. `ResourceLoader` sul classpath invece del
-   percorso filesystem fisso) e simulando l'assenza della risorsa.
-2. Aggiungere test per il ramo di errore di `AbbonamentoController.post` (o
-   rimuovere il blocco difensivo morto) e per il `typeMismatch` generico di
-   `CreazioneOrdineController`.
-3. Coprire i branch di `LogoutController`, `SessionCarrello`,
-   `VisualizzaCatalogoController` e i casi limite di validazione.
-4. Valutare un test di bootstrap per `GreenBottleApplication` e costruttori
-   espliciti/privati per le utility, senza esclusioni artificiali dal report.
+   dell'immagine di default per simularne l'assenza.
+2. Coprire il ramo di errore di `AbbonamentoController.post` ed i branch mancanti di `LogoutController`,
+   `SessionCarrello` e `VisualizzaCatalogoController`.
+3. Valutare un test di bootstrap per `GreenBottleApplication` e l'introduzione di costruttori
+   espliciti/privati per le classi utility, per evitare esclusioni artificiali dal report.
