@@ -13,6 +13,7 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     name: Build and Test with Java 21
+    timeout-minutes: 20
 
     services:
       mysql:
@@ -45,8 +46,8 @@ jobs:
       - name: Check code style
         run: ./mvnw -B checkstyle:check
 
-      - name: Run tests
-        run: ./mvnw -B clean test
+      - name: Run tests with JaCoCo quality gates
+        run: ./mvnw -B clean verify
 
       - name: Upload test reports
         uses: actions/upload-artifact@v4
@@ -55,6 +56,32 @@ jobs:
           name: surefire-reports
           path: target/surefire-reports/
           retention-days: 30
+
+      - name: Upload JaCoCo coverage report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jacoco-reports
+          path: target/site/jacoco/
+          retention-days: 30
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        if: always()
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./target/site/jacoco/jacoco.xml
+          flags: unittests
+          fail_ci_if_error: false
+
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
+          files: ./target/surefire-reports/TEST-*.xml
+          fail_ci_if_error: false
 
       - name: Build application
         run: ./mvnw -B package -DskipTests
